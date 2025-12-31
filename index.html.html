@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Microsoft Advertising help center prototype</title>
+<meta name="last-modified" content="2025-12-31"/>
+<style>
+:root{--bg0:#070b14;--bg1:#0b1220;--panel:rgba(255,255,255,.06);--border:rgba(255,255,255,.12);--fg:rgba(255,255,255,.92);--muted:rgba(255,255,255,.62);--r1:16px;--r2:22px;font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--fg);background:radial-gradient(1100px 560px at 12% 8%, rgba(125,211,252,.18), transparent 62%),radial-gradient(900px 560px at 88% 14%, rgba(167,139,250,.14), transparent 62%),linear-gradient(180deg,var(--bg0),var(--bg1))}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-decoration-color:rgba(125,211,252,.55)}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px 20px;background:linear-gradient(180deg, rgba(11,18,32,.92), rgba(11,18,32,.72));backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.brand{display:flex;gap:10px;align-items:center;min-width:260px}
+.logo{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg, rgba(125,211,252,.95), rgba(167,139,250,.82));box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.brand .t{font-weight:700;font-size:13px;letter-spacing:.02em}.brand .s{font-size:12px;color:rgba(255,255,255,.52);margin-top:1px}
+.search{display:flex;gap:10px;align-items:center;flex:1;max-width:760px}
+.search input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.22);color:var(--fg);outline:none;font-size:14px}
+.search input:focus{border-color:rgba(125,211,252,.55);box-shadow:0 0 0 4px rgba(125,211,252,.12)}
+.btn{padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--fg);cursor:pointer;font-size:13px;transition:transform .08s ease, background .2s ease, border-color .2s ease}
+.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.btn.primary{background:linear-gradient(135deg, rgba(125,211,252,.85), rgba(167,139,250,.80));border-color:transparent;color:rgba(11,18,32,.95);font-weight:700}
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:rgba(255,255,255,.52)}
+.crumbs .sep{color:rgba(255,255,255,.35)}
+.shell{max-width:1240px;margin:0 auto;padding:18px 18px 48px}
+.hero{border:1px solid rgba(255,255,255,.10);background:linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.04));box-shadow:0 18px 44px rgba(0,0,0,.34);border-radius:var(--r2);padding:18px;position:relative;overflow:hidden}
+.hero h1,.hero h2{margin:0;letter-spacing:.01em}.hero p{margin:8px 0 0 0;color:var(--muted);max-width:86ch;font-size:14px}
+.section{margin-top:18px}.sectionTitle{margin:0 0 10px 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.span6{grid-column:span 6}.span4{grid-column:span 4}.span8{grid-column:span 8}
+.tile{border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.05);border-radius:var(--r1);padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.22);cursor:pointer;display:grid;grid-template-columns:56px 1fr;gap:12px}
+.tile:hover{transform:translateY(-2px);background:rgba(255,255,255,.065);border-color:rgba(255,255,255,.18)}
+.thumb{width:56px;height:56px;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:radial-gradient(18px 18px at 30% 30%, rgba(255,255,255,.22), transparent 55%),linear-gradient(135deg, rgba(125,211,252,.28), rgba(167,139,250,.18))}
+.tile h3{margin:0;font-size:14px;font-weight:720}.tile p{margin:6px 0 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+.fine{margin-top:10px;color:rgba(255,255,255,.55);font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+.toc{position:sticky;top:78px;border-radius:var(--r2);border:1px solid rgba(255,255,255,.10);background:rgba(0,0,0,.34);backdrop-filter:blur(10px);box-shadow:0 10px 24px rgba(0,0,0,.22);padding:14px;max-height:calc(100vh - 110px);overflow:auto}
+.leaf{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.leaf:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.06)}
+.leaf.active{background:rgba(125,211,252,.11);border-color:rgba(125,211,252,.24)}
+.pill{font-size:10px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.70)}
+.article{border-radius:var(--r2);border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.05);padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.34)}
+.article h1{margin:0;font-size:24px}
+.metaRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;color:rgba(255,255,255,.52);font-size:12px}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.18)}
+.copFab{position:fixed;right:18px;bottom:18px;z-index:60;width:54px;height:54px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(135deg, rgba(125,211,252,.90), rgba(167,139,250,.86));color:rgba(11,18,32,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 44px rgba(0,0,0,.40);cursor:pointer}
+.backdrop{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s ease}
+.backdrop.open{opacity:1;pointer-events:auto}
+.cop{position:fixed;right:0;top:0;height:100vh;width:420px;max-width:92vw;z-index:70;transform:translateX(110%);transition:transform .22s ease;background:rgba(0,0,0,.45);backdrop-filter:blur(12px);border-left:1px solid rgba(255,255,255,.10);box-shadow:-22px 0 54px rgba(0,0,0,.40);display:grid;grid-template-rows:auto 1fr auto}
+.cop.open{transform:translateX(0)}
+.copHdr{padding:16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:10px}
+.copHdr .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.copHdr .ctx{margin-top:6px;color:rgba(255,255,255,.52);font-size:12px}
+.copBody{padding:14px 16px;overflow:auto}
+.copCard{border:1px solid rgba(255,255,255,.10);border-radius:var(--r2);background:rgba(255,255,255,.05);padding:14px}
+.copCard input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.22);color:var(--fg);outline:none;font-size:13px}
+.copCard input:focus{border-color:rgba(125,211,252,.55);box-shadow:0 0 0 4px rgba(125,211,252,.12)}
+.sugs{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.sug{padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.10);background:rgba(0,0,0,.18);cursor:pointer}
+.sug:hover{border-color:rgba(125,211,252,.25);background:rgba(0,0,0,.22)}
+.out{margin-top:12px;border-radius:16px;border:1px solid rgba(255,255,255,.10);background:rgba(0,0,0,.18);padding:12px}
+.out .hdr{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.out .txt{margin-top:8px;color:rgba(255,255,255,.82);font-size:13px;line-height:1.55}
+.copFtr{padding:12px 16px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:1120px){.layout{grid-template-columns:1fr}.toc{position:relative;top:auto;max-height:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <div class="t">Microsoft Advertising help center</div>
+      <div class="s">Home -> Hub -> Topic</div>
+    </div>
+  </div>
+
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Ask about campaigns, disapprovals, billing, reporting..." aria-label="Search help"/>
+    <button class="btn primary" id="searchBtn" type="button">Search</button>
+  </div>
+
+  <nav class="crumbs" id="crumbs" aria-label="Breadcrumbs"></nav>
+</header>
+
+<main class="shell" id="shell"></main>
+
+<div class="copFab" id="copFab" aria-label="Open Copilot" title="Copilot"></div>
+<div class="backdrop" id="backdrop"></div>
+<aside class="cop" id="cop" aria-label="Copilot panel">
+  <div class="copHdr">
+    <div>
+      <div class="k">Copilot</div>
+      <div class="ctx" id="copCtx">Use this panel for intent-aware navigation and next steps.</div>
+    </div>
+    <button class="btn" id="copClose" type="button">Close</button>
+  </div>
+  <div class="copBody">
+    <div class="copCard">
+      <input id="copIn" type="search" placeholder="Ask a question in plain language..." aria-label="Ask Copilot"/>
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn primary" id="copAsk" type="button">Ask</button>
+        <button class="btn" id="copReset" type="button">Reset</button>
+      </div>
+      <div class="sugs" id="sugs"></div>
+      <div class="out" id="out">
+        <div class="hdr">response</div>
+        <div class="txt" id="outTxt">Select a suggestion to see a simulated response.</div>
+      </div>
+    </div>
+  </div>
+  <div class="copFtr">
+    <button class="btn" id="fbBtn" type="button">Customer feedback</button>
+    <button class="btn" id="ctBtn" type="button">Contact us</button>
+  </div>
+</aside>
+
+<script type="application/json" id="helpData">{"updated": "2025-12-31", "product": "Microsoft Advertising", "hubs": [{"id": "whats-new", "title": "What's new", "desc": "Release notes, feature updates, and help content changes.", "tiles": [{"topic": "wn-release-topic", "title": "Release notes", "desc": "See what changed and when.", "pattern": "A"}, {"topic": "wn-spotlight-topic", "title": "Weekly spotlight", "desc": "Rotating highlights to keep you current.", "pattern": "A"}, {"topic": "wn-podcasts-topic", "title": "Podcasts", "desc": "Short AI-generated audio explainers.", "pattern": "A"}, {"topic": "wn-roadmap-topic", "title": "Roadmap highlights", "desc": "Preview upcoming themes.", "pattern": "A"}, {"topic": "wn-deprecations-topic", "title": "Deprecations", "desc": "Breaking changes and timelines.", "pattern": "A"}, {"topic": "wn-content-topic", "title": "Help content updates", "desc": "New and refreshed topics.", "pattern": "A"}], "playbook": {"id": "whats-new-playbook", "title": "What's new playbook", "desc": "A guided narrative for staying current."}}, {"id": "get-started", "title": "Get started", "desc": "Learn the basics, set up your account, and launch your first campaign.", "tiles": [{"topic": "gs-guide-topic", "title": "Your guide to Microsoft Advertising", "desc": "Orientation and first wins.", "pattern": "A"}, {"topic": "gs-10steps-topic", "title": "10 steps for a successful campaign", "desc": "A short launch checklist.", "pattern": "A"}, {"topic": "gs-best-topic", "title": "Best practices", "desc": "Safe defaults and proven patterns.", "pattern": "A"}, {"topic": "gs-industry-topic", "title": "Industry guidance", "desc": "Guidance by vertical and outcome.", "pattern": "A"}, {"topic": "gs-goals-topic", "title": "Reaching your advertising goals", "desc": "Map goals to campaigns.", "pattern": "A"}, {"topic": "gs-account-overview", "title": "Create and access your account", "desc": "Accounts, sign-in, recovery.", "pattern": "B"}], "playbook": {"id": "get-started-playbook", "title": "Get started playbook", "desc": "From zero to first campaign with checkpoints."}}, {"id": "fix", "title": "Fix issues", "desc": "Troubleshoot disapprovals, delivery issues, and diagnostics.", "tiles": [{"topic": "fx-disapproved-topic", "title": "Fix disapproved ads", "desc": "Identify policy reasons and resolve quickly.", "pattern": "A"}, {"topic": "fx-delivery-overview", "title": "Fix ad delivery issues", "desc": "Why ads are not serving and how to fix.", "pattern": "B"}, {"topic": "fx-diagnostics-topic", "title": "Run diagnostics and health checks", "desc": "A safe troubleshooting sequence.", "pattern": "A"}, {"topic": "fx-payments-topic", "title": "Billing and payment errors", "desc": "Payment issues that block delivery.", "pattern": "A"}, {"topic": "fx-import-topic", "title": "Import failures", "desc": "Resolve and rerun imports safely.", "pattern": "A"}, {"topic": "fx-merchant-overview", "title": "Fix Merchant Center issues", "desc": "Feeds, validation, and diagnostics.", "pattern": "B"}], "playbook": {"id": "fix-playbook", "title": "Fix issues playbook", "desc": "Fastest time-to-resolution with guardrails."}}], "overviewSubtopics": {"gs-account-overview": ["Sign up for a Microsoft Advertising account", "Sign in to Microsoft Advertising", "I forgot my username or password", "System requirements"], "fx-delivery-overview": ["Are my ads live?", "Delivery status", "Common delivery blockers", "Next steps"], "fx-merchant-overview": ["Merchant Center errors", "Feed validation", "Diagnostic reports", "Common fixes"]}}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('helpData').textContent);
+const shell = document.getElementById('shell');
+const crumbs = document.getElementById('crumbs');
+
+const copFab = document.getElementById('copFab');
+const cop = document.getElementById('cop');
+const backdrop = document.getElementById('backdrop');
+const copClose = document.getElementById('copClose');
+const copIn = document.getElementById('copIn');
+const outTxt = document.getElementById('outTxt');
+const sugs = document.getElementById('sugs');
+
+copFab.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 7.5c1.2-2.3 3.2-3.5 4.5-3.5s3.3 1.2 4.5 3.5" stroke="rgba(11,18,32,0.95)" stroke-width="2" stroke-linecap="round"/><path d="M6 12c0-3.3 2.7-6 6-6s6 2.7 6 6v1c0 3.3-2.7 6-6 6s-6-2.7-6-6v-1Z" stroke="rgba(11,18,32,0.95)" stroke-width="2"/><path d="M9.2 12.4h.01M14.8 12.4h.01" stroke="rgba(11,18,32,0.95)" stroke-width="3" stroke-linecap="round"/></svg>';
+
+function openCop(){ cop.classList.add('open'); backdrop.classList.add('open'); setTimeout(()=>copIn.focus(),30); }
+function closeCop(){ cop.classList.remove('open'); backdrop.classList.remove('open'); }
+copFab.addEventListener('click', openCop);
+copClose.addEventListener('click', closeCop);
+backdrop.addEventListener('click', closeCop);
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeCop(); });
+
+function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+function route(){
+  const h = (location.hash||'#/').replace(/^#/,'');
+  const p = h.split('/').filter(Boolean);
+  if(p.length===0) return { type:'home' };
+  if(p[0]==='hub' && p[1]) return { type:'hub', hubId:p[1] };
+  if(p[0]==='topic' && p[1] && p[2]) return { type:'topic', hubId:p[1], topicId:p[2] };
+  return { type:'home' };
+}
+function go(r){
+  if(r.type==='home') location.hash = '#/';
+  if(r.type==='hub') location.hash = '#/hub/' + r.hubId;
+  if(r.type==='topic') location.hash = '#/topic/' + r.hubId + '/' + r.topicId;
+}
+function hubById(id){ return DATA.hubs.find(h=>h.id===id); }
+function tileById(hubId, topicId){
+  const h = hubById(hubId); if(!h) return null;
+  return (h.tiles||[]).find(t=>t.topic===topicId) || null;
+}
+function topicTitle(hubId, topicId){
+  const h = hubById(hubId); if(!h) return topicId;
+  if(h.playbook && h.playbook.id===topicId) return h.playbook.title;
+  const t = tileById(hubId, topicId); return t ? t.title : topicId;
+}
+
+function renderCrumbs(r){
+  const c = [{ t:'Home', href:'#/' }];
+  if(r.type==='hub'){ const h = hubById(r.hubId); if(h) c.push({ t:h.title, href:'#/hub/'+h.id }); }
+  if(r.type==='topic'){
+    const h = hubById(r.hubId); if(h) c.push({ t:h.title, href:'#/hub/'+h.id });
+    c.push({ t:topicTitle(r.hubId, r.topicId), href:'#/topic/'+r.hubId+'/'+r.topicId });
+  }
+  crumbs.innerHTML='';
+  c.forEach((x,i)=>{
+    const a=document.createElement('a'); a.href=x.href; a.textContent=x.t; crumbs.appendChild(a);
+    if(i<c.length-1){ const s=document.createElement('span'); s.className='sep'; s.textContent='>'; crumbs.appendChild(s); }
+  });
+}
+
+function renderHome(){
+  shell.innerHTML =
+    '<div class="hero" data-page="home"><h1>Find what you need, fast</h1><p>Explore hubs built around real Microsoft Advertising workflows. Use Copilot when you want a fast answer or a guided path.</p><div class="fine">updated='+esc(DATA.updated)+' | toc=hidden</div></div>' +
+    '<div class="section"><div class="sectionTitle">Hubs</div><div class="grid">' +
+    DATA.hubs.map(h=>
+      '<div class="tile span6" data-hub="'+esc(h.id)+'"><div class="thumb" aria-hidden="true"></div><div><h3>'+esc(h.title)+'</h3><p>'+esc(h.desc)+'</p><div class="fine">type=hub | tiles='+(h.tiles||[]).length+'</div></div></div>'
+    ).join('') +
+    '</div></div>';
+  shell.querySelectorAll('[data-hub]').forEach(el=> el.addEventListener('click', ()=> go({ type:'hub', hubId: el.getAttribute('data-hub') })) );
+}
+
+function renderTOC(r, h){
+  const items = [];
+  items.push({ kind:'hub', title:h.title, meta:(h.tiles||[]).length+' tiles, playbook, trends', target:{ type:'hub', hubId:h.id } });
+  items.push({ kind:'playbook', title:h.playbook.title, meta:'Guided narrative', target:{ type:'topic', hubId:h.id, topicId:h.playbook.id } });
+  (h.tiles||[]).forEach(t=> items.push({ kind:t.pattern, title:t.title, meta:(t.pattern==='A'?'Direct topic':'Overview with subtopics'), target:{ type:'topic', hubId:h.id, topicId:t.topic } }));
+  return items;
+}
+
+function renderHub(r){
+  const h = hubById(r.hubId); if(!h) return renderHome();
+  const toc = renderTOC(r,h).map(i=>
+    '<div class="leaf" data-go="'+esc(JSON.stringify(i.target))+'"><span class="pill">'+esc(i.kind)+'</span><span><div style="font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(i.title)+'</div><div style="font-size:12px;color:rgba(255,255,255,.52);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(i.meta)+'</div></span></div>'
+  ).join('');
+
+  const tiles = (h.tiles||[]).slice(0,6).map(t=>
+    '<div class="tile span4" data-topic="'+esc(t.topic)+'"><div class="thumb" aria-hidden="true"></div><div><h3>'+esc(t.title)+'</h3><p>'+esc(t.desc)+'</p><div class="fine">pattern='+esc(t.pattern)+'</div></div></div>'
+  ).join('');
+
+  shell.innerHTML =
+    '<div class="layout" data-page="hub" data-hub="'+esc(h.id)+'">' +
+      '<aside class="toc" id="toc"><div class="sectionTitle">Table of contents</div>' + toc + '<div class="fine" style="margin-top:12px">toc-scope=hub | hub='+esc(h.id)+'</div></aside>' +
+      '<div>' +
+        '<div class="hero"><h2>'+esc(h.title)+'</h2><p>'+esc(h.desc)+'</p><div class="fine">hub='+esc(h.id)+' | updated='+esc(DATA.updated)+'</div></div>' +
+        '<div class="section"><div class="sectionTitle">Topic groups</div><div class="grid">'+tiles+'</div></div>' +
+        '<div class="section"><div class="grid">' +
+          '<div class="tile span8" data-topic="'+esc(h.playbook.id)+'"><div class="thumb" aria-hidden="true"></div><div><h3>'+esc(h.playbook.title)+'</h3><p>'+esc(h.playbook.desc)+'</p><div class="fine">type=playbook</div></div></div>' +
+          '<div class="tile span4" data-feedback="1"><div class="thumb" aria-hidden="true"></div><div><h3>Customer feedback loop</h3><p>Tell us what to improve in this hub.</p><div class="fine">signals=up-down-vote | missing-info | still-stuck</div></div></div>' +
+        '</div></div>' +
+      '</div>' +
+    '</div>';
+
+  shell.querySelectorAll('[data-topic]').forEach(el=> el.addEventListener('click', ()=> go({ type:'topic', hubId:h.id, topicId: el.getAttribute('data-topic') })) );
+  shell.querySelectorAll('[data-go]').forEach(el=> el.addEventListener('click', ()=> { const t = JSON.parse(el.getAttribute('data-go')); go(t); }) );
+  const fb = shell.querySelector('[data-feedback]');
+  if(fb) fb.addEventListener('click', ()=>{ openCop(); outTxt.textContent = 'What should we enhance in this hub: clarity, examples, media, or troubleshooting depth?'; });
+}
+
+function renderTopic(r){
+  const h = hubById(r.hubId); if(!h) return renderHome();
+  const isOverview = Boolean(DATA.overviewSubtopics[r.topicId]);
+  const title = topicTitle(r.hubId, r.topicId);
+
+  const toc = renderTOC(r,h).map(i=>{
+    const active = (r.type==='topic' && i.target.type==='topic' && i.target.topicId===r.topicId) ? ' active' : '';
+    return '<div class="leaf'+active+'" data-go="'+esc(JSON.stringify(i.target))+'"><span class="pill">'+esc(i.kind)+'</span><span><div style="font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(i.title)+'</div><div style="font-size:12px;color:rgba(255,255,255,.52)">'+esc(i.meta)+'</div></span></div>';
+  }).join('');
+
+  const subs = isOverview ? '<div class="section"><div class="sectionTitle">Subtopics</div><div class="fine">' +
+    DATA.overviewSubtopics[r.topicId].map((s,i)=>'<div style="padding:6px 0;border-top:1px solid rgba(255,255,255,.08)"><strong>'+(i+1)+'.</strong> '+esc(s)+'</div>').join('') +
+    '</div></div>' : '';
+
+  shell.innerHTML =
+    '<div class="layout" data-page="topic" data-hub="'+esc(h.id)+'" data-topic="'+esc(r.topicId)+'">' +
+      '<aside class="toc"><div class="sectionTitle">Table of contents</div>'+toc+'<div class="fine" style="margin-top:12px">toc-scope=hub | hub='+esc(h.id)+'</div></aside>' +
+      '<div class="article">' +
+        '<h1>'+esc(title)+'</h1>' +
+        '<div class="metaRow"><span class="badge">Last updated: '+esc(DATA.updated)+'</span><span class="badge">Hub: '+esc(h.title)+'</span><span class="badge">Type: '+(isOverview?'Overview topic':'Help topic')+'</span></div>' +
+        '<div class="section"><div class="sectionTitle">Summary</div><p style="color:rgba(255,255,255,.82);font-size:13px;line-height:1.55">This prototype demonstrates a consistent help pattern: structured headings, stable navigation, and a Copilot side panel that adapts to context.</p></div>' +
+        subs +
+        '<div class="section"><div class="sectionTitle">Directions</div><ol style="margin: 8px 0 0 18px; color: rgba(255,255,255,.86);font-size:13px;line-height:1.55"><li>Identify your goal and current state.</li><li>Confirm prerequisites and required access.</li><li>Apply the smallest safe change.</li><li>Validate outcomes in reporting and diagnostics.</li><li>Use related links for next steps.</li></ol></div>' +
+        '<div class="section"><div class="sectionTitle">Show me / try it now</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="walkBtn" type="button">Start walkthrough</button><button class="btn" id="sumBtn" type="button">Smart summarizer</button></div></div>' +
+      '</div>' +
+    '</div>';
+
+  shell.querySelectorAll('[data-go]').forEach(el=> el.addEventListener('click', ()=> { const t = JSON.parse(el.getAttribute('data-go')); go(t); }) );
+
+  const walk = document.getElementById('walkBtn');
+  if(walk) walk.addEventListener('click', ()=>{ openCop(); outTxt.textContent = 'Walkthrough started. What is your goal and what campaign type are you using?'; });
+  const sum = document.getElementById('sumBtn');
+  if(sum) sum.addEventListener('click', ()=>{ openCop(); outTxt.textContent = 'Smart summarizer: key actions, prerequisites, and validation steps. Want this as a checklist?'; });
+}
+
+function copilotSuggestions(r){
+  if(r.type==='home') return [
+    { k:'Help me choose a hub', d:'I will ask 1 to 2 questions and route you.' },
+    { k:'Why are my ads not serving?', d:'Diagnose delivery and disapproval signals.' },
+    { k:'Set up my first campaign', d:'A guided path for new advertisers.' }
+  ];
+  if(r.type==='hub') return [
+    { k:'Summarize this hub', d:'High-level orientation with next steps.' },
+    { k:'What should I read first?', d:'Recommended starting path for your goal.' },
+    { k:'Show common issues here', d:'Fast troubleshooting patterns.' }
+  ];
+  return [
+    { k:'Summarize in bullets', d:'Fast comprehension and scan-ability.' },
+    { k:'Explain prerequisites', d:'Avoid surprises before changes.' },
+    { k:'What should I do next?', d:'Route to the best follow-up topic.' }
+  ];
+}
+
+function renderCopilot(r){
+  sugs.innerHTML='';
+  copilotSuggestions(r).forEach(s=>{
+    const el=document.createElement('div');
+    el.className='sug';
+    el.innerHTML='<div style="font-weight:650;font-size:13px">'+esc(s.k)+'</div><div style="color:rgba(255,255,255,.52);font-size:12px;margin-top:2px">'+esc(s.d)+'</div>';
+    el.addEventListener('click', ()=>{ openCop(); outTxt.textContent = simulate(s.k); });
+    sugs.appendChild(el);
+  });
+}
+
+function simulate(key){
+  const k = String(key).toLowerCase();
+  if(k.includes('choose a hub')) return 'Tell me your goal: launch, optimize, measure, fix an issue, or understand policies. I will route you to the best hub.';
+  if(k.includes('not serving')) return 'Start with: policy status, budget and bids, and targeting eligibility. I can route you to Fix issues -> Fix disapproved ads.';
+  if(k.includes('first campaign')) return 'What is your primary goal, and do you have a product feed? I will recommend the right starting path.';
+  if(k.includes('summarize')) return 'This page is structured for scan-ability and Copilot extraction: stable headings, clear steps, and validation guidance.';
+  if(k.includes('read first')) return 'Start with the playbook, then open the tile that matches your objective. Share your goal and I will pick a specific tile.';
+  if(k.includes('common issues')) return 'Common issues include disapprovals, ads not serving, tracking validation, and import errors. Tell me which one you are seeing.';
+  if(k.includes('prerequisites')) return 'Prerequisites vary by scenario. Tell me your campaign type and objective, and I will list the exact prerequisites.';
+  if(k.includes('do next')) return 'Next: validate in reporting and diagnostics, then follow a related topic. Tell me your outcome and I will route you.';
+  return 'Tell me what you are trying to do and where you are stuck.';
+}
+
+function renderAll(){
+  const r = route();
+  renderCrumbs(r);
+  if(r.type==='home') renderHome();
+  if(r.type==='hub') renderHub(r);
+  if(r.type==='topic') renderTopic(r);
+  renderCopilot(r);
+  window.scrollTo({ top:0, behavior:'instant' });
+}
+
+document.getElementById('searchBtn').addEventListener('click', ()=>{
+  const q = (document.getElementById('q').value || '').toLowerCase();
+  if(!q){ openCop(); outTxt.textContent='Type a question, or choose a Copilot suggestion.'; return; }
+  openCop();
+  if(q.includes('disapprov') || q.includes('policy')){ go({ type:'topic', hubId:'fix', topicId:'fx-disapproved-topic' }); outTxt.textContent='Intent detected: policy and disapprovals. Routed to Fix issues -> Fix disapproved ads.'; }
+  else if(q.includes('campaign')){ go({ type:'hub', hubId:'get-started' }); outTxt.textContent='Intent detected: getting started. Opening Get started.'; }
+  else { outTxt.textContent='I can narrow this down. Which fits: launch, fix, or measure?'; }
+});
+
+document.getElementById('copAsk').addEventListener('click', ()=>{
+  const q = (copIn.value||'').trim();
+  if(!q){ outTxt.textContent='Type a question, or choose a suggestion.'; return; }
+  outTxt.textContent = simulate(q);
+});
+document.getElementById('copReset').addEventListener('click', ()=>{ copIn.value=''; outTxt.textContent='Reset complete. Select a suggestion to continue.'; renderCopilot(route()); });
+document.getElementById('fbBtn').addEventListener('click', ()=>{ openCop(); outTxt.textContent='What should we enhance: clarity, examples, visuals, or troubleshooting depth?'; });
+document.getElementById('ctBtn').addEventListener('click', ()=>{ openCop(); outTxt.textContent='Tell me your goal and the error or blocker you are seeing. I will prepare a support-ready summary.'; });
+
+window.addEventListener('hashchange', renderAll);
+if(!location.hash) location.hash='#/';
+renderAll();
+</script>
+</body>
+</html>
